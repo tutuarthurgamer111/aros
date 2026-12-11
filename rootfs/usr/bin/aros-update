@@ -44,6 +44,14 @@ if [ "${1:-}" = --auto ]; then
     sleep 30
     # visual novo: aplica uma vez; depois o usuario muda como quiser
     [ -e "$HOME/.config/aros-tema-2" ] || aros-tema
+    # a fonte Inter (variavel) fazia o texto sair maior/menor que a caixa: volta ao padrao
+    if [ ! -e "$HOME/.config/aros-fonte-3" ]; then
+        for k in font menuFont toolBarFont; do
+            grep -q "^$k=Inter," "$HOME/.config/kdeglobals" 2>/dev/null &&
+                kwriteconfig6 --file kdeglobals --group General --key $k --delete
+        done
+        touch "$HOME/.config/aros-fonte-3"
+    fi
     NOTED=$HOME/.config/aros-update-avisada
     while :; do
         CUR=$(cat /etc/aros-version)

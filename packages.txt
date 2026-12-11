@@ -97,7 +97,6 @@ print-manager
 ktorrent
 kdeconnect
 plasma-browser-integration
-font-inter
 breeze-gtk
 kbreakout
 kblocks
