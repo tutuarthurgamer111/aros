@@ -2,13 +2,26 @@
 # Instala os programas escolhidos (roda como root).
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 total=$#; i=0; result=0
+
+# enquanto instala, atualiza a janela com o tempo e quanto ja entrou no disco
+used() { df -k / | awk 'NR==2 {print $3}'; }
+beat() { # porcentagem, texto
+    start=$(date +%s); before=$(used)
+    while sleep 3; do
+        s=$(( $(date +%s) - start ))
+        echo "@@ $1 $2 ha $((s / 60))min $((s % 60))s, $(( ($(used) - before) / 1024 )) MB no disco"
+    done
+}
 for item in "$@"; do
-    echo "@@ $((i * 100 / total)) Instalando ${item##*.} ($((i + 1)) de $total)..."
+    pct=$((i * 100 / total)); text="Instalando ${item##*.} ($((i + 1)) de $total)..."
+    echo "@@ $pct $text"
+    beat $pct "$text" &
+    pulse=$!
     i=$((i + 1))
     if [ "$item" = claude ]; then
         aros-claude-ativar || result=1
     elif [ "$item" = waydroid ]; then
-        apk add -U waydroid && waydroid init || { result=1; continue; }
+        apk add -U waydroid && waydroid init || { result=1; kill $pulse; continue; }
         if grep -qiE 'vmware|qemu|innotek' /sys/class/dmi/id/sys_vendor; then
             printf 'ro.hardware.gralloc=default\nro.hardware.egl=swiftshader\n' >> /var/lib/waydroid/waydroid_base.prop
             waydroid upgrade -o
@@ -18,6 +31,7 @@ for item in "$@"; do
     else
         flatpak install -y --noninteractive flathub "$item" || result=1
     fi
+    kill $pulse 2>/dev/null
 done
 echo "@@ 100 Fim."
 exit $result
