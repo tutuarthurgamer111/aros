@@ -7,6 +7,8 @@ grep -q aros.test /proc/cmdline || exit 0
         aros-extras claude && claude --version && echo "TESTE claude-opcional: OK"
     fi
     echo "TESTE wine: $(wine --version)"
+    ls /usr/share/kpackage/kcms/ 2>&1 | head -3
+    QT_QPA_PLATFORM=offscreen kcmshell6 --list 2>&1 | grep -i "aros\|error\|cannot" | head -5
     QT_QPA_PLATFORM=offscreen kcmshell6 --list 2>/dev/null | grep -q kcm_aros && echo "TESTE kcm: OK" || echo "TESTE kcm: nao"
     grep -q zram0 /proc/swaps && echo "TESTE zram: OK" || echo "TESTE zram: nao"
     for p in sddm kwin_wayland plasmashell NetworkManager; do
