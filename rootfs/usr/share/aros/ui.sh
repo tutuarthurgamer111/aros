@@ -37,7 +37,12 @@ run_root() {
                 "@@ "*) rest=${line#@@ }; progress_set "${rest%% *}" "${rest#* }" ;;
             esac
         done
-    [ -n "$SVC" ] && dbus-send --session --dest="$SVC" "$OBJ" org.kde.kdialog.ProgressDialog.close 2>/dev/null
+    if [ -n "$SVC" ]; then
+        dbus-send --session --dest="$SVC" "$OBJ" org.kde.kdialog.ProgressDialog.close 2>/dev/null
+        sleep 1
+        # se a janela nao fechou pelo dbus, fecha o processo dela
+        pkill -u "$(id -u)" -f 'kdialog.*--progressbar' 2>/dev/null
+    fi
     code=$(cat "$status"); rm -f "$status"
     return "${code:-1}"
 }
