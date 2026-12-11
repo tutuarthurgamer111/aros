@@ -1,0 +1,3 @@
+#!/bin/sh
+# Desliga as dicas flutuantes dos icones da barra (a animacao delas esticava o texto em maquina virtual).
+dbus-send --session --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type=="org.kde.plasma.icontasks"||w.type=="org.kde.plasma.taskmanager"){w.currentConfigGroup=["General"];w.writeConfig("showToolTips",false)}})})'
