@@ -1,0 +1,25 @@
+Window.SetBackgroundTopColor(0.06, 0.09, 0.14);
+Window.SetBackgroundBottomColor(0.06, 0.09, 0.14);
+
+mode = Plymouth.GetMode();
+if (mode == "shutdown" || mode == "reboot")
+    words = Image("bye.png");
+else
+    words = Image("welcome.png");
+art = Image("logo.png");
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+logo = Sprite(art);
+logo.SetPosition(cx - art.GetWidth() / 2, cy - art.GetHeight() / 2 - 60, 1);
+text = Sprite(words);
+text.SetPosition(cx - words.GetWidth() / 2, cy + art.GetHeight() / 2 - 20, 1);
+
+# aparece aos poucos
+t = 0;
+fun refresh() {
+    global.t++;
+    logo.SetOpacity(Math.Min(1, global.t / 25));
+    text.SetOpacity(Math.Min(1, Math.Max(0, (global.t - 15) / 25)));
+}
+Plymouth.SetRefreshFunction(refresh);

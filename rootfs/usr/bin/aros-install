@@ -125,7 +125,7 @@ if [ ! "$TEST" ]; then
     echo "aros:$s1" | chroot $T chpasswd
 fi
 
-EXTRA=quiet
+EXTRA="quiet splash loglevel=0 vt.global_cursor_default=0"
 [ "$TEST" ] && EXTRA="console=ttyS0 aros.test"
 # o teste das janelas passa os parametros de boot por aqui (/run so root escreve)
 [ -f /run/aros-extra ] && EXTRA=$(cat /run/aros-extra)

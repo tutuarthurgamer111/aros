@@ -17,9 +17,9 @@ Rectangle {
     }
     Text {
         id: name
-        text: "ArOS"
+        text: "Bem-vindo ao ArOS"
         color: "#f5f4ef"
-        font.pixelSize: 48
+        font.pixelSize: 40
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: logo.bottom
         anchors.topMargin: 28

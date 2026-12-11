@@ -17,6 +17,10 @@ run() { # nome, marca de fim, disco, args extras
         -drive file=$disk,format=raw,if=virtio \
         -vga virtio -nic user,model=e1000 -display none \
         -serial file:$name.log -monitor unix:$name.sock,server,nowait -daemonize -pidfile $name.pid
+    sleep 9
+    echo "screendump $PWD/$name-ligando.ppm" | sudo socat - unix-connect:$name.sock >/dev/null
+    sleep 2
+    sudo chmod a+r $name-ligando.ppm && convert $name-ligando.ppm $name-ligando.png || true
     for i in $(seq 1 180); do
         sudo grep -q "$end" $name.log && break
         sleep 5
