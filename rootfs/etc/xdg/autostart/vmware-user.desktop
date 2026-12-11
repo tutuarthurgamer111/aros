@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=VMware User Process
+Comment=Copiar e colar entre o PC e a VM (roda como cliente X11, que e o que enxerga a area de transferencia)
+Exec=sh -c "GDK_BACKEND=x11 exec vmware-user-suid-wrapper"
+NoDisplay=true

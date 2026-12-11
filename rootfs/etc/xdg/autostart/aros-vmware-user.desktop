@@ -1,5 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Copiar e colar entre o PC e a VM
-Exec=sh -c "grep -qiE 'vmware' /sys/class/dmi/id/sys_vendor && GDK_BACKEND=x11 exec vmtoolsd -n vmusr"
-NoDisplay=true
