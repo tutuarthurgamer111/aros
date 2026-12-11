@@ -1,0 +1,30 @@
+#!/bin/sh
+# Tela de boas-vindas: programas opcionais.
+. /usr/share/aros/ui.sh
+c=$(kdialog --title "Bem-vindo ao ArOS" --separate-output --checklist \
+    "Clique nos programas que quer instalar agora (precisa de internet):" \
+    claude "Claude (chat, Claude Code e atalhos)" off \
+    org.libreoffice.LibreOffice "LibreOffice (escritorio)" off \
+    com.visualstudio.code "VS Code" off \
+    com.usebottles.bottles "Bottles (programas Windows)" off \
+    net.lutris.Lutris "Lutris (jogos)" off \
+    org.gimp.GIMP "GIMP (editar fotos)" off \
+    org.kde.kdenlive "Kdenlive (editar videos)" off \
+    com.obsproject.Studio "OBS (gravar a tela)" off \
+    com.discordapp.Discord "Discord" off \
+    com.spotify.Client "Spotify" off \
+    com.valvesoftware.Steam "Steam (jogos)" off \
+    waydroid "Waydroid (apps Android, experimental)" off) || exit 0
+[ -n "$c" ] || exit 0
+if [ -f /media/aros/aros/root.sqfs ]; then
+    kdialog --warningcontinuecancel "Voce esta rodando pela ISO: o que instalar ocupa memoria RAM e some ao desligar. Para manter, use primeiro o icone 'Instalar ArOS'." || exit 0
+fi
+ask_password
+if run_root "Instalando os programas..." "" aros-extras $c; then
+    extra=; case " $c " in *claude*) extra="
+
+Claude: depois de sair e entrar de novo, Meta+C abre o Claude Code e Meta+Shift+C explica um erro copiado." ;; esac
+    msg "Programas instalados. Eles ja aparecem no menu.$extra"
+else
+    show_log "alguma instalacao falhou"
+fi

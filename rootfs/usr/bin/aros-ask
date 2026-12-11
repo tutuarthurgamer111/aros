@@ -1,0 +1,12 @@
+#!/bin/sh
+# Abre o Claude Code sobre um arquivo/pasta, ou sobre o erro copiado.
+if [ "${1:-}" = --erro ]; then
+    text=$(wl-paste --no-newline --type text 2>/dev/null)
+    [ -n "$text" ] || exec kdialog --sorry "Copie a mensagem de erro primeiro."
+    exec konsole --workdir "$HOME" -e claude "Explique este erro e como resolver: $text"
+fi
+target=$(realpath -- "$1") || exit 1
+if [ -d "$target" ]; then
+    exec konsole --workdir "$target" -e claude "Explique o que ha nesta pasta."
+fi
+exec konsole --workdir "$(dirname "$target")" -e claude "Explique este arquivo: $(basename "$target")"

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Instala o Claude Code (do repositorio oficial da Anthropic) e os atalhos.
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+S=/usr/share/aros/claude
+cp $S/claude-code.rsa.pub /etc/apk/keys/
+grep -q downloads.claude.ai /etc/apk/repositories ||
+    echo https://downloads.claude.ai/claude-code/apk/stable >> /etc/apk/repositories
+apk add -U claude-code || exit 1
+cp -r $S/files/. /
+for u in $(awk -F: '$3>=1000 && $3<60000 {print $1}' /etc/passwd); do
+    d=/home/$u/Desktop
+    mkdir -p $d
+    cp $S/files/usr/share/applications/claude-*.desktop $d/
+    chmod +x $d/claude-*.desktop
+    chown $u:$u $d $d/claude-*.desktop
+done

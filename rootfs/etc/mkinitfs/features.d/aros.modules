@@ -1,0 +1,5 @@
+kernel/drivers/block/loop.ko*
+kernel/drivers/message/fusion
+kernel/drivers/scsi/vmw_pvscsi.ko*
+kernel/fs/isofs
+kernel/fs/overlayfs

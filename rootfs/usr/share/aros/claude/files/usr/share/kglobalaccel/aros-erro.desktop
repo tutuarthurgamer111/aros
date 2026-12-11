@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Claude: explicar erro copiado
+Exec=aros-ask --erro
+Icon=dialog-question
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+C

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Instalador com janelas. Junta as respostas e entrega ao aros-install.
+. /usr/share/aros/ui.sh
+TITLE="Instalar ArOS"
+[ -f /media/aros/aros/root.sqfs ] || fail "A instalacao so funciona iniciando pela ISO."
+
+set --
+for d in /sys/block/sd* /sys/block/vd* /sys/block/nvme*; do
+    [ -e "$d" ] || continue
+    name=${d##*/}
+    set -- "$@" "$name" "/dev/$name  -  $(( $(cat "$d/size") / 2097152 )) GB  $(cat "$d/device/model" 2>/dev/null)"
+done
+[ $# -gt 0 ] || fail "Nenhum disco encontrado."
+DISK=$(kdialog --title "$TITLE" --menu "Em qual disco instalar?" "$@") || exit 0
+MODE=$(kdialog --title "$TITLE" --menu "Como instalar em /dev/$DISK?" \
+    1 "Ao lado do Windows (dual boot, usa so espaco nao alocado)" \
+    2 "Disco inteiro (APAGA TUDO)") || exit 0
+if [ "$MODE" = 2 ]; then
+    kdialog --title "$TITLE" --warningcontinuecancel \
+        "TUDO que esta em /dev/$DISK sera APAGADO. Nao da para desfazer. Continuar?" || exit 0
+    WORD=APAGAR
+else
+    kdialog --title "$TITLE" --warningcontinuecancel \
+        "Sera criada uma particao no espaco nao alocado de /dev/$DISK. Faca backup antes. Continuar?" || exit 0
+    WORD=INSTALAR
+fi
+ask_password
+while :; do
+    NEW=$(kdialog --title "$TITLE" --password "Crie uma senha nova para o usuario aros:") || exit 0
+    AGAIN=$(kdialog --title "$TITLE" --password "Repita a senha nova:") || exit 0
+    [ -n "$NEW" ] && [ "$NEW" = "$AGAIN" ] && break
+    msg "As senhas estao vazias ou sao diferentes."
+done
+ANSWERS=$(printf '/dev/%s\n%s\n%s\n%s\n%s' "$DISK" "$MODE" "$WORD" "$NEW" "$NEW")
+if run_root "Instalando o ArOS..." "$ANSWERS
+" aros-install; then
+    msg "Pronto! Desligue, retire a ISO/pendrive e ligue de novo."
+else
+    show_log "a instalacao falhou"
+    exit 1
+fi

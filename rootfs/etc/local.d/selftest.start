@@ -1,0 +1,42 @@
+#!/bin/sh
+grep -q aros.test /proc/cmdline || exit 0
+(
+    sleep 90
+    exec > /dev/ttyS0 2>&1
+    if [ -d /media/aros/aros ]; then
+        aros-extras claude && claude --version && echo "TESTE claude-opcional: OK"
+    fi
+    echo "TESTE wine: $(wine --version)"
+    for p in sddm kwin_wayland plasmashell NetworkManager; do
+        pgrep -x $p >/dev/null && echo "TESTE $p: OK" || echo "TESTE $p: AUSENTE"
+    done
+    echo "TESTE rede: $(wget -q -O /dev/null https://claude.ai/install.sh && echo OK || echo FALHOU)"
+    if [ ! -d /media/aros/aros ]; then
+        aros-apply-update /usr/share/aros/aros-update.tar.gz && echo "TESTE atualizacao: OK" || echo "TESTE atualizacao: FALHOU"
+        [ "$(df -k / | awk 'NR==2{print $2}')" -gt 22000000 ] && echo "TESTE disco-cresceu: OK" || echo "TESTE disco-cresceu: nao"
+    fi
+    echo "TESTE FIM"
+    if grep -q aros.testinstall /proc/cmdline; then
+        mkdir -p /tmp/stub
+        cat > /tmp/stub/kdialog <<'STUB'
+#!/bin/sh
+case "$*" in
+    *"Em qual disco"*) echo vda ;;
+    *"Como instalar"*) echo 2 ;;
+    *"senha nova"*) echo claude123 ;;
+    *--password*) echo aros ;;
+    *--progressbar*) echo "teste /p" ;;
+    *--textbox*) cat "$4" ;;
+    *--error*) echo "$*" ;;
+esac
+exit 0
+STUB
+        chmod 755 /tmp/stub /tmp/stub/kdialog
+        echo "console=ttyS0 aros.test" > /run/aros-extra
+        su aros -c "PATH=/tmp/stub:$PATH aros-install-gui" && echo "TESTE instalacao: OK" || echo "TESTE instalacao: FALHOU"
+        echo "TESTE INSTALL FIM"
+    elif grep -q aros.testdual /proc/cmdline; then
+        aros-install --test-dual /dev/vda && echo "TESTE instalacao: OK" || echo "TESTE instalacao: FALHOU"
+        echo "TESTE INSTALL FIM"
+    fi
+) &

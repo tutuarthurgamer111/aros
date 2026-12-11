@@ -1,0 +1,11 @@
+#!/bin/sh
+# Em maquina virtual: se o disco foi aumentado, estica a particao do sistema.
+grep -qiE 'vmware|qemu|innotek' /sys/class/dmi/id/sys_vendor || exit 0
+src=$(awk '$2=="/" && $3=="ext4" {print $1}' /proc/mounts | tail -n1)
+[ -n "$src" ] || exit 0
+[ -b "$src" ] || src=$(findfs "$(sed -n 's/.*root=\([^ ]*\).*/\1/p' /proc/cmdline)")
+name=$(basename "$(readlink -f "$src")")
+num=$(cat /sys/class/block/$name/partition) || exit 0
+disk=$(basename "$(dirname "$(readlink -f /sys/class/block/$name)")")
+growpart /dev/$disk $num && resize2fs /dev/$name
+exit 0

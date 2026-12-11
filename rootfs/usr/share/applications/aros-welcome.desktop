@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas / Programas extras
+Exec=aros-welcome
+Icon=system-software-install
+Categories=System;

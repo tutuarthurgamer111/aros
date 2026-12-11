@@ -1,0 +1,16 @@
+[Plugins]
+blurEnabled=false
+contrastEnabled=false
+slidingpopupsEnabled=true
+fadingpopupsEnabled=true
+scaleEnabled=true
+magiclampEnabled=true
+squashEnabled=false
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__ArOS
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
+BorderSize=Normal
+BorderSizeAuto=false

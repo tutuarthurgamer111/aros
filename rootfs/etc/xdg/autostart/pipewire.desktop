@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=PipeWire
+Exec=/usr/libexec/pipewire-launcher
+NoDisplay=true

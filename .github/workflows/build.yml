@@ -1,0 +1,35 @@
+name: ISO
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [vm, pc]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar ISO
+        run: docker run --rm --privileged -e VARIANT=${{ matrix.variant }} -e BUILD=$((GITHUB_RUN_NUMBER + 100)) -v "$PWD:/work" alpine:3.25 sh /work/build.sh
+      - name: Testar boot e instalacao
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf socat imagemagick xorriso ntfs-3g dosfstools
+          sudo chown -R "$USER" out
+          bash test-boot.sh ${{ matrix.variant }}
+      - name: Publicar na release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status }}
+        run: |
+          cd out
+          [ -f aros-${{ matrix.variant }}.iso ] || exit 0
+          files=$(ls aros-${{ matrix.variant }}.iso relatorio.txt teste.txt aros-update.tar.gz *.png *.log 2>/dev/null || true)
+          gh release create "build-$((GITHUB_RUN_NUMBER + 100))-${{ matrix.variant }}" $files --target "$GITHUB_SHA" \
+            --title "ArOS build $((GITHUB_RUN_NUMBER + 100)) (${{ matrix.variant }})" --notes "ISO de teste" $([ "$RESULT" = success ] || echo --prerelease)

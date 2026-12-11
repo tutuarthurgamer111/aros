@@ -1,0 +1,49 @@
+#!/bin/sh
+# Procura versao nova do ArOS (repositorio publico, sem login) e pergunta se quer instalar.
+#   aros-update          agora
+#   aros-update --auto   fica olhando em segundo plano e so avisa quando houver
+. /usr/share/aros/ui.sh
+REPO=tutuarthurgamer111/aros
+TITLE="Atualizacao do ArOS"
+V=$(cat /etc/aros-variant)
+SEEN=$HOME/.config/aros-update-recusada
+
+latest() {
+    curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" | python3 -I -c '
+import json, sys
+n = [int(r["tag_name"].split("-")[1]) for r in json.load(sys.stdin)
+     if not r["prerelease"] and not r["draft"] and r["tag_name"].endswith("-" + sys.argv[1])]
+print(max(n) if n else 0)' "$V"
+}
+
+offer() { # numero da versao nova
+    kdialog --title "$TITLE" --yesno "Ha uma versao nova (build $1; a sua e $CUR). Instalar agora?" ||
+        { echo "$1" > "$SEEN"; return 0; }
+    dir=$(mktemp -d)
+    curl -fsSL -o "$dir/aros-update.tar.gz" \
+        "https://github.com/$REPO/releases/download/build-$1-$V/aros-update.tar.gz" ||
+        fail "Falha ao baixar a atualizacao."
+    ask_password
+    if run_root "Atualizando o ArOS..." "" aros-apply-update "$dir/aros-update.tar.gz"; then
+        msg "Atualizado para o build $1. Reinicie quando quiser."
+    else
+        show_log "a atualizacao falhou"
+    fi
+}
+
+if [ -f /media/aros/aros/root.sqfs ]; then
+    [ "${1:-}" = --auto ] || msg "Pela ISO nao ha atualizacao: instale o sistema no disco primeiro."
+    exit 0
+fi
+if [ "${1:-}" = --auto ]; then
+    sleep 30
+    while :; do
+        CUR=$(cat /etc/aros-version)
+        NEW=$(latest 2>/dev/null)
+        [ "${NEW:-0}" -gt "$CUR" ] && [ "$NEW" != "$(cat "$SEEN" 2>/dev/null)" ] && offer "$NEW"
+        sleep 3600
+    done
+fi
+CUR=$(cat /etc/aros-version)
+NEW=$(latest) || fail "Sem internet, ou o GitHub nao respondeu."
+if [ "$NEW" -gt "$CUR" ]; then offer "$NEW"; else msg "Voce ja esta na versao mais nova (build $CUR)."; fi

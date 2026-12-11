@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar ArOS
+Exec=aros-install-gui
+Icon=drive-harddisk
+Categories=System;

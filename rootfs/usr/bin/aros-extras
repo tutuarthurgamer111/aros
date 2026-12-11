@@ -1,0 +1,23 @@
+#!/bin/sh
+# Instala os programas escolhidos (roda como root).
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+total=$#; i=0; result=0
+for item in "$@"; do
+    echo "@@ $((i * 100 / total)) Instalando ${item##*.} ($((i + 1)) de $total)..."
+    i=$((i + 1))
+    if [ "$item" = claude ]; then
+        aros-claude-ativar || result=1
+    elif [ "$item" = waydroid ]; then
+        apk add -U waydroid && waydroid init || { result=1; continue; }
+        if grep -qiE 'vmware|qemu|innotek' /sys/class/dmi/id/sys_vendor; then
+            printf 'ro.hardware.gralloc=default\nro.hardware.egl=swiftshader\n' >> /var/lib/waydroid/waydroid_base.prop
+            waydroid upgrade -o
+        fi
+        rc-update add waydroid-container default
+        rc-service waydroid-container start
+    else
+        flatpak install -y --noninteractive flathub "$item" || result=1
+    fi
+done
+echo "@@ 100 Fim."
+exit $result

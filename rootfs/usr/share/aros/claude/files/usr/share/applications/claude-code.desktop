@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Exec=konsole -e bash -lc "claude; exec bash"
+Icon=utilities-terminal
+Categories=Development;

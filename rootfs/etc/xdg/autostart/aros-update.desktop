@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Verificar atualizacoes do ArOS
+Exec=aros-update --auto
+NoDisplay=true

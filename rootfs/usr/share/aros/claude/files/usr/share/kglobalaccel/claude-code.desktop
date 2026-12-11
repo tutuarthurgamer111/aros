@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Abrir Claude Code
+Exec=konsole -e claude
+Icon=utilities-terminal
+NoDisplay=true
+X-KDE-Shortcuts=Meta+C

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Claude (chat)
+Exec=firefox-esr https://claude.ai
+Icon=internet-web-browser
+Categories=Network;

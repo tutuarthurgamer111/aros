@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas ArOS
+Exec=aros-firstlogin
+NoDisplay=true

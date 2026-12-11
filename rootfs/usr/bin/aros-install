@@ -1,0 +1,181 @@
+#!/bin/sh
+# Instala o ArOS num disco.
+#   aros-install                    pergunta tudo
+#   aros-install --test DISCO       disco inteiro, sem perguntas (teste)
+#   aros-install --test-dual DISCO  ao lado do Windows, sem perguntas (teste)
+set -eu
+export LC_ALL=C
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+MEDIA=/media/aros
+T=/mnt/alvo
+die() { echo "ERRO: $*" >&2; exit 1; }
+[ -f $MEDIA/aros/root.sqfs ] || die "so funciona iniciando pela ISO."
+UEFI=; [ -d /sys/firmware/efi ] && UEFI=1
+
+TEST=; MODE=
+case "${1:-}" in
+    --test)      TEST=1; MODE=inteiro; DISK=$2 ;;
+    --test-dual) TEST=1; MODE=dual; DISK=$2 ;;
+    *)
+        echo "Discos encontrados:"
+        lsblk -d -o NAME,SIZE,MODEL | grep -vE '^(loop|sr|ram)'
+        printf 'Disco para instalar (ex.: /dev/sda): '; read -r DISK
+        echo "1) Ao lado do Windows (dual boot, usa so espaco NAO ALOCADO)"
+        echo "2) Disco inteiro (APAGA TUDO)"
+        printf 'Opcao [1/2]: '; read -r op
+        case $op in 1) MODE=dual ;; 2) MODE=inteiro ;; *) die "opcao invalida." ;; esac ;;
+esac
+[ -b "$DISK" ] && [ -e "/sys/block/${DISK#/dev/}" ] || die "disco invalido: $DISK"
+case $DISK in *[0-9]) P=${DISK}p ;; *) P=$DISK ;; esac
+
+uuid() { blkid "$1" | sed -n 's/.* UUID="\([^"]*\)".*/\1/p'; }
+parts() { sfdisk -d "$DISK" 2>/dev/null | awk -v d="$DISK" 'index($1,d)==1 {print $1}'; }
+modprobe ext4; modprobe vfat; modprobe ntfs3 2>/dev/null || true
+mkdir -p $T /mnt/olhar
+ESP=; WIN=
+
+if [ $MODE = inteiro ]; then
+    [ "$(cat /sys/block/${DISK#/dev/}/size)" -ge 25165824 ] || die "precisa de 12 GB ou mais."
+    if [ ! "$TEST" ]; then
+        printf 'TUDO em %s sera APAGADO. Digite APAGAR para continuar: ' "$DISK"; read -r ok
+        [ "$ok" = APAGAR ] || die "cancelado."
+    fi
+    sfdisk --wipe always --wipe-partitions always "$DISK" <<PART
+label: gpt
+size=1MiB, type=21686148-6449-6E6F-744E-656564454649
+size=100MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+PART
+    udevadm settle
+    ESP=${P}2; ROOT=${P}3
+    mkfs.vfat -F32 $ESP
+else
+    TABLE=$(sfdisk -d "$DISK") || die "nao consegui ler a tabela de particoes."
+    LABEL=$(echo "$TABLE" | sed -n 's/^label: //p')
+    if [ "$UEFI" ]; then
+        [ "$LABEL" = gpt ] || die "este disco usa modo BIOS antigo; inicie a ISO em modo Legacy/BIOS."
+        for p in $(echo "$TABLE" | awk 'toupper($0) ~ /C12A7328-F81F-11D2-BA4B-00A0C93EC93B/ {print $1}'); do
+            mount -t vfat -o ro "$p" /mnt/olhar || continue
+            [ -f /mnt/olhar/EFI/Microsoft/Boot/bootmgfw.efi ] && ESP=$p
+            umount /mnt/olhar
+        done
+        [ "$ESP" ] || die "nao achei o Windows neste disco."
+    else
+        [ "$LABEL" = dos ] || die "este disco usa UEFI; inicie a ISO em modo UEFI."
+        for p in $(parts); do
+            mount -t ntfs3 -o ro "$p" /mnt/olhar 2>/dev/null || continue
+            [ -f /mnt/olhar/bootmgr ] && WIN=$p
+            umount /mnt/olhar
+        done
+        [ "$WIN" ] || die "nao achei o Windows neste disco."
+    fi
+    # maior trecho livre, alinhado em 1 MiB
+    set -- $(sfdisk --list-free "$DISK" | awk '$1 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $3+0 > m {m=$3+0; s=$1} END {a=int((s+2047)/2048)*2048; printf "%d %d", a, m-(a-s)}')
+    START=$1; SIZE=$2
+    [ "$SIZE" -ge 41943040 ] || die "preciso de 20 GB de espaco NAO ALOCADO. No Windows: Gerenciamento de Disco > Diminuir Volume."
+    if [ ! "$TEST" ]; then
+        echo "Sera criada UMA particao de $((SIZE / 2097152)) GB no espaco livre de $DISK."
+        echo "O Windows nao sera apagado, mas faca backup antes. Se usa BitLocker, guarde a chave."
+        printf 'Digite INSTALAR para continuar: '; read -r ok
+        [ "$ok" = INSTALAR ] || die "cancelado."
+    fi
+    TYPE=83; [ "$LABEL" = gpt ] && TYPE=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+    BEFORE=$(parts)
+    echo "start=$START, size=$SIZE, type=$TYPE" |
+        sfdisk --append --wipe never --wipe-partitions always "$DISK" ||
+        die "nao deu para criar a particao (talvez ja existam 4 particoes primarias)."
+    udevadm settle
+    ROOT=$(parts | grep -vxF "$BEFORE")
+    [ -b "$ROOT" ] || die "particao nova nao encontrada."
+fi
+
+echo "@@ 10 Preparando o disco..."
+mkfs.ext4 -F -q $ROOT
+mount $ROOT $T
+echo "@@ 20 Copiando o sistema (a parte demorada)..."
+unsquashfs -f -n -d $T $MEDIA/aros/root.sqfs
+cp -a /home/aros/. $T/home/aros/
+cp $MEDIA/boot/vmlinuz $T/boot/vmlinuz-lts
+rm -f $T/home/aros/Desktop/aros-install.desktop
+[ $MODE = dual ] && echo "$TABLE" > $T/root/tabela-particoes-antes.txt
+
+echo "@@ 70 Configurando..."
+ROOT_UUID=$(uuid $ROOT)
+echo "UUID=$ROOT_UUID / ext4 rw,relatime 0 1" > $T/etc/fstab
+if [ "$ESP" ]; then
+    mkdir -p $T/boot/efi
+    mount -t vfat $ESP $T/boot/efi
+    echo "UUID=$(uuid $ESP) /boot/efi vfat rw,umask=0077 0 2" >> $T/etc/fstab
+fi
+echo 'features="ata base cdrom ext4 mmc nvme scsi usb virtio aros"' > $T/etc/mkinitfs/mkinitfs.conf
+# o Windows grava a hora local no relogio da placa
+[ $MODE = dual ] && sed -i 's/^clock=.*/clock="local"/' $T/etc/conf.d/hwclock
+
+mount --bind /dev $T/dev; mount -t proc proc $T/proc; mount -t sysfs sys $T/sys
+KVER=$(ls $T/lib/modules | head -n1)
+chroot $T mkinitfs -o /boot/initramfs-lts "$KVER"
+for s in fsck root localmount; do chroot $T rc-update add $s boot; done
+if [ ! "$TEST" ]; then
+    # no terminal, esconde o que e digitado; o instalador com janelas manda por aqui
+    [ -t 0 ] && stty -echo
+    printf 'Senha nova para o usuario aros: '; read -r s1; echo
+    printf 'Repita a senha: '; read -r s2; echo
+    [ -t 0 ] && stty echo
+    [ -n "$s1" ] && [ "$s1" = "$s2" ] || die "senhas vazias ou diferentes; rode o instalador de novo."
+    echo "aros:$s1" | chroot $T chpasswd
+fi
+
+EXTRA=quiet
+[ "$TEST" ] && EXTRA="console=ttyS0 aros.test"
+# o teste das janelas passa os parametros de boot por aqui (/run so root escreve)
+[ -f /run/aros-extra ] && EXTRA=$(cat /run/aros-extra)
+echo "@@ 90 Instalando o menu de inicializacao..."
+mkdir -p $T/boot/grub
+WAIT=0; [ $MODE = dual ] && WAIT=3
+cat > $T/boot/grub/grub.cfg <<GRUB
+set timeout=$WAIT
+menuentry "ArOS" {
+    search --no-floppy --fs-uuid --set=root $ROOT_UUID
+    linux /boot/vmlinuz-lts root=UUID=$ROOT_UUID rootfstype=ext4 modules=ext4 rw $EXTRA
+    initrd /boot/initramfs-lts
+}
+GRUB
+
+if [ $MODE = inteiro ]; then
+    grub-install --target=i386-pc --boot-directory=$T/boot "$DISK"
+    grub-install --target=x86_64-efi --boot-directory=$T/boot \
+        --efi-directory=$T/boot/efi --removable --no-nvram
+elif [ "$UEFI" ]; then
+    mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
+    grub-install --target=x86_64-efi --boot-directory=$T/boot \
+        --efi-directory=$T/boot/efi --bootloader-id=ArOS
+    cat >> $T/boot/grub/grub.cfg <<GRUB
+menuentry "Windows" {
+    insmod chain
+    search --no-floppy --fs-uuid --set=root $(uuid $ESP)
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+}
+GRUB
+else
+    grub-install --target=i386-pc --boot-directory=$T/boot "$DISK"
+    cat >> $T/boot/grub/grub.cfg <<GRUB
+menuentry "Windows" {
+    insmod ntfs
+    insmod ntldr
+    search --no-floppy --fs-uuid --set=root $(uuid $WIN)
+    ntldr /bootmgr
+}
+GRUB
+fi
+[ "$TEST" ] && [ $MODE = dual ] && grep -q 'menuentry "Windows"' $T/boot/grub/grub.cfg && echo "TESTE menu-windows: OK"
+
+# se o Claude foi instalado na sessao da ISO, instala tambem no disco
+if command -v claude >/dev/null; then
+    cp /etc/resolv.conf $T/etc/resolv.conf
+    chroot $T aros-claude-ativar || echo "Aviso: instale o Claude depois, pela tela de boas-vindas."
+fi
+umount $T/dev $T/proc $T/sys
+[ "$ESP" ] && umount $T/boot/efi
+umount $T
+sync
+echo "Pronto! Desligue, retire a ISO/pendrive e ligue de novo."
