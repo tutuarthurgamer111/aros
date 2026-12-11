@@ -33,3 +33,5 @@ jobs:
           files=$(ls aros-${{ matrix.variant }}.iso relatorio.txt teste.txt aros-update.tar.gz *.png *.log 2>/dev/null || true)
           gh release create "build-$((GITHUB_RUN_NUMBER + 100))-${{ matrix.variant }}" $files --target "$GITHUB_SHA" \
             --title "ArOS build $((GITHUB_RUN_NUMBER + 100)) (${{ matrix.variant }})" --notes "ISO de teste" $([ "$RESULT" = success ] || echo --prerelease)
+          # avisa todos os ArOS instalados que ha versao nova (so quando passou nos testes)
+          [ "$RESULT" = success ] && curl -fsS --max-time 20 -d "build-$((GITHUB_RUN_NUMBER + 100))-${{ matrix.variant }}" https://ntfy.sh/aros-aviso-bed3ac9aef69a3e4 || true

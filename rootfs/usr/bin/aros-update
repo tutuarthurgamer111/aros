@@ -43,7 +43,7 @@ if [ "${1:-}" = --auto ]; then
     while :; do
         CUR=$(cat /etc/aros-version)
         if [ -e /etc/aros-no-autoupdate ]; then
-            NEW=$(latest 2>/dev/null)
+            NEW=$(cat /var/lib/aros/disponivel 2>/dev/null)
             [ "${NEW:-0}" -gt "$CUR" ] && [ "$NEW" != "$(cat "$SEEN" 2>/dev/null)" ] && offer "$NEW"
         else
             # a atualizacao ja foi feita em segundo plano: so avisa
@@ -53,7 +53,7 @@ if [ "${1:-}" = --auto ]; then
                 kdialog --title "ArOS" --passivepopup "O ArOS se atualizou sozinho (build $DONE). Reinicie quando quiser para usar tudo." 20
             fi
         fi
-        sleep 600
+        sleep 60
     done
 fi
 CUR=$(cat /etc/aros-version)

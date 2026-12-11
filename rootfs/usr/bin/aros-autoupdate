@@ -1,22 +1,27 @@
 #!/bin/sh
 # Atualiza o ArOS sozinho, em segundo plano (roda como root, com pouca prioridade).
-# Desligar/ligar: aros-atualizacao-auto
+# Fica escutando o aviso que o GitHub manda a cada versao nova, e confere tambem a cada 6 horas.
+# Desligar/ligar a instalacao automatica: aros-atualizacao-auto
 [ -f /media/aros/aros/root.sqfs ] && exit 0
 grep -q aros.test /proc/cmdline && exit 0
 REPO=tutuarthurgamer111/aros
+TOPICO=aros-aviso-bed3ac9aef69a3e4
 STATE=/var/lib/aros
 mkdir -p $STATE
-sleep 180
-while :; do
-    if [ ! -e /etc/aros-no-autoupdate ]; then
-        V=$(cat /etc/aros-variant); CUR=$(cat /etc/aros-version)
-        NEW=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" 2>/dev/null |
-            python3 -I -c '
+
+verifica() {
+    mkdir /run/aros-auto.lock 2>/dev/null || return 0
+    V=$(cat /etc/aros-variant); CUR=$(cat /etc/aros-version)
+    NEW=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" 2>/dev/null |
+        python3 -I -c '
 import json, sys
 n = [int(r["tag_name"].split("-")[1]) for r in json.load(sys.stdin)
      if not r["prerelease"] and not r["draft"] and r["tag_name"].endswith("-" + sys.argv[1])]
 print(max(n) if n else 0)' "$V" 2>/dev/null)
-        if [ "${NEW:-0}" -gt "$CUR" ]; then
+    if [ "${NEW:-0}" -gt "$CUR" ]; then
+        if [ -e /etc/aros-no-autoupdate ]; then
+            echo "$NEW" > $STATE/disponivel      # o aviso na tela pergunta antes
+        else
             d=$(mktemp -d)
             if curl -fsSL --max-time 900 -o "$d/u.tar.gz" \
                 "https://github.com/$REPO/releases/download/build-$NEW-$V/aros-update.tar.gz" &&
@@ -26,5 +31,20 @@ print(max(n) if n else 0)' "$V" 2>/dev/null)
             rm -rf "$d"
         fi
     fi
+    rmdir /run/aros-auto.lock
+}
+
+sleep 120
+# o aviso instantaneo: cada linha que chega e uma versao nova (a conexao fica aberta)
+( while :; do
+    curl -sN --max-time 3600 "https://ntfy.sh/$TOPICO/raw" 2>/dev/null | while IFS= read -r msg; do
+        case $msg in build-*) ;; *) continue ;; esac   # ignora os sinais de "estou vivo"
+        sleep 20
+        verifica
+    done
+    sleep 30
+done ) &
+while :; do
+    verifica
     sleep 21600
 done
