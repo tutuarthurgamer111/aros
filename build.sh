@@ -9,18 +9,8 @@ BRANCH=v3.25
 MIRROR=https://dl-cdn.alpinelinux.org/alpine/$BRANCH
 CLAUDE_KEY_SHA=395759c1f7449ef4cdef305a42e820f3c766d6090d142634ebdb049f113168b6
 
-apk add --no-cache squashfs-tools xorriso grub grub-bios grub-efi mtools rsvg-convert font-dejavu
+apk add --no-cache squashfs-tools xorriso grub grub-bios grub-efi mtools
 
-# imagens das telas de ligar/desligar (entram na ISO e na atualizacao)
-ART=/tmp/art
-mkdir -p $ART
-rsvg-convert -w 160 -h 160 $SRC/rootfs/usr/share/icons/hicolor/scalable/apps/aros.svg -o $ART/logo.png
-words() {
-    echo "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='70'><text x='300' y='48' text-anchor='middle' font-family='DejaVu Sans' font-size='34' fill='#f5f7fb'>$2</text></svg>" |
-        rsvg-convert -o $ART/$1.png
-}
-words welcome "Bem-vindo ao ArOS"
-words bye "Desligando..."
 
 mkdir -p $R/etc/apk/keys $R/dev $R/proc $ISO/boot/grub $ISO/aros $OUT
 wget -O /tmp/claude-code.rsa.pub https://downloads.claude.ai/keys/claude-code.rsa.pub
@@ -45,7 +35,6 @@ apk add --root $R --initdb --no-cache $PKGS
 
 cp -a $SRC/rootfs/. $R/
 cp /tmp/claude-code.rsa.pub $R/usr/share/aros/claude/
-cp $ART/*.png $R/usr/share/plymouth/themes/aros/
 chown -R root:root $R/etc $R/usr/share/aros $R/usr/share/applications
 
 # Usuario (senha "aros"), autologin pelo SDDM
@@ -70,7 +59,6 @@ echo "$VARIANT" > $R/etc/aros-variant
 rm -rf /tmp/up && mkdir -p /tmp/up
 cp -r $SRC/rootfs $SRC/packages.txt $SRC/packages-pc.txt /tmp/up/
 echo "${BUILD:-0}" > /tmp/up/version
-cp $ART/*.png /tmp/up/rootfs/usr/share/plymouth/themes/aros/
 tar -czf $OUT/aros-update.tar.gz -C /tmp/up .
 cp $OUT/aros-update.tar.gz $R/usr/share/aros/
 printf '127.0.0.1 localhost aros\n::1 localhost\n' > $R/etc/hosts

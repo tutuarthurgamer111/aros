@@ -34,8 +34,12 @@ for k in slidingpopups:true fadingpopups:true scale:true magiclamp:true squash:f
     su "$U" -c "kwriteconfig6 --file kwinrc --group Plugins --key ${k%:*}Enabled ${k#*:}" || true
 done
 command -v claude >/dev/null && cp -r /usr/share/aros/claude/files/. /
-# telas de ligar e desligar no lugar do texto
-[ -f $cfg ] && ! grep -q ' splash' $cfg && sed -i 's/ rw quiet/ rw quiet splash loglevel=0 vt.global_cursor_default=0/' $cfg
+# a tela de ligar (plymouth) impedia a parte grafica de abrir: remover
+apk del plymouth-openrc-plugin plymouth 2>/dev/null || true
+# esconde o texto da inicializacao mandando-o para outro terminal
+if [ -f $cfg ]; then
+    sed -i 's/ rw quiet.*$/ rw quiet loglevel=0 console=tty3 vt.global_cursor_default=0/' $cfg
+fi
 cp "$tmp/version" /etc/aros-version
 echo
 echo "Atualizado para o build $(cat /etc/aros-version). Reinicie quando quiser."
