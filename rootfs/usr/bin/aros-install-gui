@@ -8,7 +8,9 @@ set --
 for d in /sys/block/sd* /sys/block/vd* /sys/block/nvme*; do
     [ -e "$d" ] || continue
     name=${d##*/}
-    set -- "$@" "$name" "/dev/$name  -  $(( $(cat "$d/size") / 2097152 )) GB  $(cat "$d/device/model" 2>/dev/null)"
+    # avisa na propria lista qual disco tem Windows
+    mark=; lsblk -rno FSTYPE "/dev/$name" 2>/dev/null | grep -qx ntfs && mark="  [TEM WINDOWS - cuidado]"
+    set -- "$@" "$name" "/dev/$name  -  $(( $(cat "$d/size") / 2097152 )) GB  $(cat "$d/device/model" 2>/dev/null)$mark"
 done
 [ $# -gt 0 ] || fail "Nenhum disco encontrado."
 DISK=$(kdialog --title "$TITLE" --menu "Em qual disco instalar?" "$@") || exit 0
