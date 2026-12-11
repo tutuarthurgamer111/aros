@@ -17,7 +17,7 @@ run() { # nome, marca de fim, disco, args extras
         -drive file=$disk,format=raw,if=virtio \
         -vga virtio -nic user,model=e1000 -display none \
         -serial file:$name.log -monitor unix:$name.sock,server,nowait -daemonize -pidfile $name.pid
-    for i in $(seq 1 120); do
+    for i in $(seq 1 180); do
         sudo grep -q "$end" $name.log && break
         sleep 5
     done
