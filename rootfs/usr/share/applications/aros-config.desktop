@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Configurações do ArOS
+Comment=Atualizações, atualização automática e animações
+Exec=aros-config
+Icon=preferences-system
+Categories=Settings;System;
+Keywords=atualizar;update;animações;ArOS;

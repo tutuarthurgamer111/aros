@@ -4,3 +4,4 @@ Name=Atualizar ArOS
 Exec=aros-update
 Icon=system-software-update
 Categories=System;
+NoDisplay=true

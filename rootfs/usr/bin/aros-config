@@ -1,0 +1,14 @@
+#!/bin/sh
+# Um lugar so para as configuracoes do ArOS.
+while :; do
+    [ -e /etc/aros-no-autoupdate ] && auto="desligada" || auto="ligada"
+    c=$(kdialog --title "Configuracoes do ArOS" --menu "O que voce quer ajustar?" \
+        update "Atualizar o sistema agora" \
+        auto "Atualizacao automatica (hoje: $auto)" \
+        anim "Animacoes (ligar/desligar)") || exit 0
+    case $c in
+        update) aros-update ;;
+        auto)   aros-atualizacao-auto ;;
+        anim)   aros-animacoes ;;
+    esac
+done
