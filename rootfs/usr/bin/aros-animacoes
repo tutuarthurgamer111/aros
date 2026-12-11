@@ -1,7 +1,7 @@
 #!/bin/sh
 # Liga ou desliga as animacoes (desligar ajuda em computador fraco).
-c=$(kdialog --title "Animacoes" --menu "Animacoes do sistema:" \
-    1 "Ligadas" 0 "Desligadas (computador fraco)") || exit 0
+c=$(kdialog --title "Animacoes" --menu "Animacoes do sistema:"     1 "Ligadas" 0 "Desligadas (computador fraco)") || exit 0
 kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$c"
+if [ "$c" = 1 ]; then rm -f "$HOME/.config/aros-sem-animacoes"; else touch "$HOME/.config/aros-sem-animacoes"; fi
 dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure
-kdialog --title "Animacoes" --msgbox "Pronto. Para valer em tudo, saia e entre de novo."
+kdialog --title "Animacoes" --msgbox "Pronto. Saia e entre de novo para valer em tudo."
