@@ -4,7 +4,7 @@ contrastEnabled=false
 slidingpopupsEnabled=true
 fadingpopupsEnabled=true
 scaleEnabled=true
-magiclampEnabled=false
+magiclampEnabled=true
 squashEnabled=false
 
 [org.kde.kdecoration2]
