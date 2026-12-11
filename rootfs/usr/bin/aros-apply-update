@@ -3,8 +3,9 @@
 # Nao mexe em /home (so cria ajustes que ainda nao existem), fstab nem grub.cfg.
 set -eu
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+mkdir /run/aros-apply.lock 2>/dev/null || { echo "Ja ha uma atualizacao em andamento."; exit 1; }
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+trap 'rm -rf "$tmp" /run/aros-apply.lock' EXIT
 tar -xzf "$1" -C "$tmp"
 V=$(cat /etc/aros-variant)
 # o usuario pode nao se chamar "aros" (sistemas migrados do nome antigo)

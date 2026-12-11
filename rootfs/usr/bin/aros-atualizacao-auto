@@ -1,0 +1,10 @@
+#!/bin/sh
+# Liga ou desliga a atualizacao automatica.
+. /usr/share/aros/ui.sh
+[ -e /etc/aros-no-autoupdate ] && atual="Desligada" || atual="Ligada"
+c=$(kdialog --title "Atualizacao automatica" --menu "Hoje esta: $atual" \
+    1 "Ligar (o ArOS se atualiza sozinho)" 0 "Desligar (eu pergunto antes)") || exit 0
+ask_password
+if [ "$c" = 1 ]; then run_root "Salvando..." "" rm -f /etc/aros-no-autoupdate
+else run_root "Salvando..." "" touch /etc/aros-no-autoupdate; fi
+msg "Pronto. Vale a partir do proximo ligar."

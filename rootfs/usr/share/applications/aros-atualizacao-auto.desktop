@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Atualização automática (ligar/desligar)
+Exec=aros-atualizacao-auto
+Icon=system-software-update
+Categories=Settings;

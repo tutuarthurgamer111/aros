@@ -1,0 +1,4 @@
+#!/bin/sh
+# Liga a atualizacao automatica em segundo plano.
+setsid aros-autoupdate >/dev/null 2>&1 </dev/null &
+exit 0
