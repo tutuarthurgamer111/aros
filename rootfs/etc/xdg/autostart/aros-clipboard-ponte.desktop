@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Ponte da area de transferencia (VMware)
+Comment=No Wayland o VMware so enxerga o que e copiado por programas X11; isto repassa o texto copiado
+Exec=sh -c "grep -qi vmware /sys/class/dmi/id/sys_vendor && exec wl-paste --watch xclip -selection clipboard"
+NoDisplay=true
