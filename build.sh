@@ -81,7 +81,7 @@ find $R/usr/lib -name '*.a' -delete
 
 KVER=$(ls $R/lib/modules | head -n1)
 D=$R/lib/modules/$KVER/kernel/drivers
-[ $VARIANT = pc ] || rm -rf $D/media $D/infiniband $D/net/wireless $D/staging $D/isdn $D/comedi \
+[ $VARIANT = pc ] || find $D/media -mindepth 1 -maxdepth 1 ! -name mc -exec rm -rf {} + 2>/dev/null; rm -rf $D/infiniband $D/net/wireless $D/staging $D/isdn $D/comedi \
        $D/iio $D/gpu/drm/amd $D/gpu/drm/nouveau $D/gpu/drm/i915 \
        $D/gpu/drm/xe $D/gpu/drm/radeon
 chroot $R depmod $KVER
