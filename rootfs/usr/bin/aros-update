@@ -18,7 +18,12 @@ print(max(n) if n else 0)' "$V"
 
 reiniciar() { # texto
     kdialog --title "$TITLE" --yes-label "Reiniciar agora" --no-label "Depois"         --yesno "$1 Reiniciar agora para usar tudo?" || return 0
-    dbus-send --session --dest=org.kde.Shutdown /Shutdown org.kde.Shutdown.logoutAndReboot
+    # tenta de varios jeitos; se um nao reiniciar em alguns segundos, passa para o proximo
+    dbus-send --session --dest=org.kde.Shutdown /Shutdown org.kde.Shutdown.logoutAndReboot 2>/dev/null
+    sleep 8
+    loginctl reboot 2>/dev/null
+    sleep 8
+    dbus-send --session --dest=org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptReboot 2>/dev/null
 }
 
 offer() { # numero da versao nova
