@@ -6,7 +6,7 @@ V=${1:-vm}
 cd out
 ISO=aros-$V.iso
 xorriso -osirrox on -indev $ISO -extract /boot/vmlinuz vmlinuz -extract /boot/initramfs initramfs
-LIVE=(-kernel vmlinuz -initrd initramfs -cdrom $ISO)
+LIVE=(-kernel vmlinuz -initrd initramfs -cdrom $ISO -audiodev none,id=snd0 -device intel-hda -device hda-duplex,audiodev=snd0)
 UEFI=(-machine q35 -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
       -drive if=pflash,format=raw,file=vars.fd)
 : > teste.txt

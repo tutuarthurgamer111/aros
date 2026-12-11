@@ -104,3 +104,5 @@ kblocks
 klines
 kdiamond
 kapman
+alsa-utils
+alsa-ucm-conf

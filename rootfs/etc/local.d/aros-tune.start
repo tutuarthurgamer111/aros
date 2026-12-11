@@ -8,4 +8,12 @@ if ! grep -q zram /proc/swaps && modprobe zram 2>/dev/null && [ -e /sys/block/zr
 fi
 sysctl -q -w vm.swappiness=100 vm.vfs_cache_pressure=50 vm.page-cluster=0 \
     vm.dirty_background_ratio=5 vm.dirty_ratio=20 >/dev/null 2>&1
+# audio: as placas de som costumam iniciar mudas; liga o volume
+if command -v amixer >/dev/null 2>&1; then
+    for c in 0 1 2 3; do
+        for ctl in Master Speaker Headphone PCM Front; do
+            amixer -q -c $c sset "$ctl" 85% unmute 2>/dev/null
+        done
+    done
+fi
 exit 0

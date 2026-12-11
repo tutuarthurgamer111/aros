@@ -7,6 +7,7 @@ grep -q aros.test /proc/cmdline || exit 0
         aros-extras claude && claude --version && echo "TESTE claude-opcional: OK"
     fi
     echo "TESTE wine: $(wine --version)"
+    echo "TESTE som: placas=$(aplay -l 2>/dev/null | grep -c '^card')"
     grep -q zram0 /proc/swaps && echo "TESTE zram: OK" || echo "TESTE zram: nao"
     for p in sddm kwin_wayland plasmashell NetworkManager; do
         pgrep -x $p >/dev/null && echo "TESTE $p: OK" || echo "TESTE $p: AUSENTE"
