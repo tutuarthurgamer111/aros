@@ -11,7 +11,7 @@ mkdir -p $STATE
 
 verifica() {
     mkdir /run/aros-auto.lock 2>/dev/null || return 0
-    V=$(cat /etc/aros-variant); CUR=$(cat /etc/aros-version)
+    V=$(cat /etc/aros-variant); CUR=$(cat /etc/aros-version 2>/dev/null); CUR=${CUR:-0}
     NEW=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" 2>/dev/null |
         python3 -I -c '
 import json, sys

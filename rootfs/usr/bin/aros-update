@@ -61,7 +61,7 @@ if [ "${1:-}" = --auto ]; then
     fi
     NOTED=$HOME/.config/aros-update-avisada
     while :; do
-        CUR=$(cat /etc/aros-version)
+        CUR=$(cat /etc/aros-version 2>/dev/null); CUR=${CUR:-0}
         if [ -e /etc/aros-no-autoupdate ]; then
             NEW=$(cat /var/lib/aros/disponivel 2>/dev/null)
             [ "${NEW:-0}" -gt "$CUR" ] && [ "$NEW" != "$(cat "$SEEN" 2>/dev/null)" ] && offer "$NEW"
@@ -76,6 +76,6 @@ if [ "${1:-}" = --auto ]; then
         sleep 60
     done
 fi
-CUR=$(cat /etc/aros-version)
+CUR=$(cat /etc/aros-version 2>/dev/null); CUR=${CUR:-0}
 NEW=$(latest) || fail "Sem internet, ou o GitHub nao respondeu."
 if [ "$NEW" -gt "$CUR" ]; then offer "$NEW"; else msg "Voce ja esta na versao mais nova (build $CUR)."; fi

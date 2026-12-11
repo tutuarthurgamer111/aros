@@ -42,6 +42,6 @@ if [ -f $cfg ]; then
     sed -i 's/ rw quiet.*$/ rw quiet loglevel=0 console=tty3 vt.global_cursor_default=0 vt.color=0x00/' $cfg
 fi
 modprobe -r pcspkr 2>/dev/null || true
-cp "$tmp/version" /etc/aros-version
+[ -s "$tmp/version" ] && cp "$tmp/version" /etc/aros-version
 echo
 echo "Atualizado para o build $(cat /etc/aros-version). Reinicie quando quiser."
