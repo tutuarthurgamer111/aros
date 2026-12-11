@@ -7,6 +7,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 tar -xzf "$1" -C "$tmp"
 V=$(cat /etc/aros-variant)
+# o usuario pode nao se chamar "aros" (sistemas migrados do nome antigo)
+U=$(awk -F: '$3>=1000 && $3<60000 {print $1; exit}' /etc/passwd)
+H=/home/$U
 pkgs=$(cat "$tmp/packages.txt")
 [ "$V" = pc ] && pkgs="$(echo "$pkgs" | grep -v '^linux-firmware-none$') $(cat "$tmp/packages-pc.txt")"
 echo "@@ 15 Consultando pacotes..."
@@ -17,19 +20,20 @@ apk upgrade
 echo "@@ 85 Copiando os arquivos do ArOS..."
 cp -r "$tmp/rootfs/." /
 chmod 755 /usr/bin/aros-* /etc/local.d/*.start
+sed -i "s/^User=.*/User=$U/" /etc/sddm.conf.d/autologin.conf
 # copia so os ajustes que ainda nao existem (inclusive os que ficam em pastas)
-mkdir -p /home/aros/.config
-cp -rn /etc/skel/.config/. /home/aros/.config/ || true
-chown -R aros:aros /home/aros/.config
+mkdir -p "$H/.config"
+cp -rn /etc/skel/.config/. "$H/.config"/ || true
+chown -R "$U:$U" "$H/.config"
 cfg=/boot/grub/grub.cfg
 if [ -f $cfg ]; then
     WAIT=0; grep -q 'menuentry "Windows"' $cfg && WAIT=3
     sed -i "s/^set timeout=.*/set timeout=$WAIT/" $cfg
 fi
 for k in slidingpopups:true fadingpopups:true scale:true magiclamp:true squash:false; do
-    su aros -c "kwriteconfig6 --file kwinrc --group Plugins --key ${k%:*}Enabled ${k#*:}" || true
+    su "$U" -c "kwriteconfig6 --file kwinrc --group Plugins --key ${k%:*}Enabled ${k#*:}" || true
 done
-su aros -c "kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 1" || true
+su "$U" -c "kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 1" || true
 command -v claude >/dev/null && cp -r /usr/share/aros/claude/files/. /
 cp "$tmp/version" /etc/aros-version
 echo
