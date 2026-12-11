@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Animações (ligar/desligar)
+Exec=aros-animacoes
+Icon=preferences-desktop-effects
+Categories=Settings;
