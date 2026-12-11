@@ -39,7 +39,7 @@ command -v claude >/dev/null && cp -r /usr/share/aros/claude/files/. /
 apk del plymouth-openrc-plugin plymouth 2>/dev/null || true
 # esconde o texto da inicializacao mandando-o para outro terminal
 if [ -f $cfg ]; then
-    sed -i 's/ rw quiet.*$/ rw quiet loglevel=0 console=tty3 vt.global_cursor_default=0/' $cfg
+    sed -i 's/ rw quiet.*$/ rw quiet loglevel=0 console=tty3 vt.global_cursor_default=0 vt.color=0x00/' $cfg
 fi
 modprobe -r pcspkr 2>/dev/null || true
 cp "$tmp/version" /etc/aros-version

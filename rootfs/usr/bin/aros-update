@@ -16,6 +16,11 @@ n = [int(r["tag_name"].split("-")[1]) for r in json.load(sys.stdin)
 print(max(n) if n else 0)' "$V"
 }
 
+reiniciar() { # texto
+    kdialog --title "$TITLE" --yes-label "Reiniciar agora" --no-label "Depois"         --yesno "$1 Reiniciar agora para usar tudo?" || return 0
+    dbus-send --session --dest=org.kde.Shutdown /Shutdown org.kde.Shutdown.logoutAndReboot
+}
+
 offer() { # numero da versao nova
     kdialog --title "$TITLE" --yesno "Ha uma versao nova (build $1; a sua e $CUR). Instalar agora?" ||
         { echo "$1" > "$SEEN"; return 0; }
@@ -25,7 +30,7 @@ offer() { # numero da versao nova
         fail "Falha ao baixar a atualizacao."
     ask_password
     if run_root "Atualizando o ArOS..." "" aros-apply-update "$dir/aros-update.tar.gz"; then
-        msg "Atualizado para o build $1. Reinicie quando quiser."
+        reiniciar "Atualizado para o build $1."
     else
         show_log "a atualizacao falhou"
     fi
@@ -50,7 +55,7 @@ if [ "${1:-}" = --auto ]; then
             DONE=$(cat /var/lib/aros/atualizado 2>/dev/null)
             if [ -n "$DONE" ] && [ "$DONE" != "$(cat "$NOTED" 2>/dev/null)" ]; then
                 echo "$DONE" > "$NOTED"
-                kdialog --title "ArOS" --passivepopup "O ArOS se atualizou sozinho (build $DONE). Reinicie quando quiser para usar tudo." 20
+                reiniciar "O ArOS se atualizou sozinho (build $DONE)."
             fi
         fi
         sleep 60
