@@ -109,4 +109,3 @@ alsa-ucm-conf
 open-vm-tools-gtk
 open-vm-tools-vix
 open-vm-tools-timesync
-xclip

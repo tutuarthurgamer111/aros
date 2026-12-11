@@ -1,0 +1,8 @@
+#!/bin/sh
+# Inicia o som (PipeWire + WirePlumber + ponte PulseAudio) na sessao do usuario.
+mine() { pgrep -u "$(id -u)" -x "$1" >/dev/null; }
+mine pipewire || pipewire &
+sleep 1
+mine wireplumber || wireplumber &
+mine pipewire-pulse || pipewire-pulse &
+wait

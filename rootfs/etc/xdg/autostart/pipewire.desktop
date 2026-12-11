@@ -1,5 +1,5 @@
 [Desktop Entry]
 Type=Application
-Name=PipeWire
-Exec=/usr/libexec/pipewire-launcher
+Name=Som (PipeWire)
+Exec=aros-audio
 NoDisplay=true
