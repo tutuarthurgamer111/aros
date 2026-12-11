@@ -10,6 +10,10 @@ if fc-list 2>/dev/null | grep -qi 'Inter'; then
         kwriteconfig6 --file kdeglobals --group General --key $k "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     done
 fi
+# terminal: Ctrl+C copia quando ha texto selecionado (sem selecao continua interrompendo o comando) e Ctrl+V cola
+tab=$(printf '	')
+kwriteconfig6 --file konsolerc --group Shortcuts --key edit_copy "Ctrl+C${tab}Ctrl+Shift+C"
+kwriteconfig6 --file konsolerc --group Shortcuts --key edit_paste "Ctrl+V${tab}Ctrl+Shift+V"
 dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
 touch "$HOME/.config/aros-tema-2"
 exit 0
