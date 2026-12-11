@@ -17,10 +17,10 @@ apk upgrade
 echo "@@ 85 Copiando os arquivos do ArOS..."
 cp -r "$tmp/rootfs/." /
 chmod 755 /usr/bin/aros-* /etc/local.d/*.start
-for f in /etc/skel/.config/*; do
-    dest=/home/aros/.config/${f##*/}
-    [ -e "$dest" ] || install -o aros -g aros -m 644 "$f" "$dest"
-done
+# copia so os ajustes que ainda nao existem (inclusive os que ficam em pastas)
+mkdir -p /home/aros/.config
+cp -rn /etc/skel/.config/. /home/aros/.config/ || true
+chown -R aros:aros /home/aros/.config
 cfg=/boot/grub/grub.cfg
 if [ -f $cfg ]; then
     WAIT=0; grep -q 'menuentry "Windows"' $cfg && WAIT=3

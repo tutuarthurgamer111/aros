@@ -86,3 +86,4 @@ fastfetch
 cloud-utils-growpart
 e2fsprogs-extra
 lsblk
+kde-gtk-config
