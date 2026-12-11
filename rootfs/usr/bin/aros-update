@@ -37,6 +37,8 @@ if [ -f /media/aros/aros/root.sqfs ]; then
 fi
 if [ "${1:-}" = --auto ]; then
     sleep 30
+    # visual novo: aplica uma vez; depois o usuario muda como quiser
+    [ -e "$HOME/.config/aros-tema-2" ] || aros-tema
     NOTED=$HOME/.config/aros-update-avisada
     while :; do
         CUR=$(cat /etc/aros-version)

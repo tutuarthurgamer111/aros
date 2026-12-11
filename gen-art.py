@@ -8,14 +8,29 @@ def write(path, text):
 def svg(w, h, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n{body}\n</svg>\n'
 
-# logo do ArOS: um "A" branco com um arco em volta, em azul e verde-agua
-LOGO = svg(200, 200, """<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#34d8c4"/><stop offset="1" stop-color="#4f6bff"/></linearGradient></defs>
-<rect x="12" y="12" width="176" height="176" rx="44" fill="url(#g)"/>
-<path d="M58 150L100 50l42 100" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M62 122q38 -24 76 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>""")
+# logo do ArOS: quadrado arredondado azul-noite com uma aurora e um "A" branco
+LOGO = svg(200, 200, """<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b6b"/><stop offset="1" stop-color="#0a0f26"/></linearGradient>
+<linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34f0c8"/><stop offset=".55" stop-color="#4f8bff"/><stop offset="1" stop-color="#b46bff"/></linearGradient>
+<clipPath id="c"><rect x="8" y="8" width="184" height="184" rx="48"/></clipPath></defs>
+<rect x="8" y="8" width="184" height="184" rx="48" fill="url(#bg)"/>
+<g clip-path="url(#c)" fill="none" stroke="url(#au)" stroke-linecap="round">
+<path d="M-10 150C50 100 90 160 210 90" stroke-width="22" opacity=".55"/>
+<path d="M-10 175C60 130 110 185 210 125" stroke-width="14" opacity=".35"/></g>
+<path d="M56 148L100 48l44 100" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68 118q32 -20 64 0" fill="none" stroke="url(#au)" stroke-width="11" stroke-linecap="round"/>
+<circle cx="150" cy="52" r="6" fill="#fff" opacity=".9"/>""")
 write("rootfs/usr/share/plasma/look-and-feel/aros/contents/splash/logo.svg", LOGO)
-write("rootfs/usr/share/icons/hicolor/scalable/apps/aros.svg", LOGO)
+write("rootfs/usr/share/icons/hicolor/scalable/apps/aros-logo.svg", LOGO)
+write("rootfs/usr/share/icons/hicolor/scalable/apps/distributor-logo-aros.svg", LOGO)
+
+# icone do botao do menu Iniciar: so o "A" em degrade, sem fundo (fica bom no painel escuro)
+START = svg(64, 64, """<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#34f0c8"/><stop offset=".55" stop-color="#4f8bff"/><stop offset="1" stop-color="#b46bff"/></linearGradient></defs>
+<path d="M12 54L32 8l20 46" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 40q14 -9 28 0" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="50" cy="14" r="3.5" fill="#fff"/>""")
+write("rootfs/usr/share/icons/hicolor/scalable/apps/aros.svg", START)
 
 THEME = "rootfs/usr/share/aurorae/themes/ArOS"
 parts, x = [], 0

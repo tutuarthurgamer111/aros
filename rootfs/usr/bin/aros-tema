@@ -1,0 +1,15 @@
+#!/bin/sh
+# Visual do ArOS: tema escuro com cor de destaque azul e janelas arredondadas.
+plasma-apply-colorscheme BreezeDark --accent-color "#4f6bff" >/dev/null 2>&1
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme Breeze
+kwriteconfig6 --file breezerc --group Common --key ShadowSize ShadowLarge
+kwriteconfig6 --file breezerc --group Common --key ShadowStrength 255
+if fc-list 2>/dev/null | grep -qi 'Inter'; then
+    for k in font menuFont toolBarFont; do
+        kwriteconfig6 --file kdeglobals --group General --key $k "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+    done
+fi
+dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
+touch "$HOME/.config/aros-tema-2"
+exit 0
