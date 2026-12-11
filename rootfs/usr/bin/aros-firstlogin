@@ -5,5 +5,7 @@ sleep 5
 plasma-apply-wallpaperimage /usr/share/aros/wallpaper.svg
 dbus-send --session --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type=="org.kde.plasma.kickoff"){w.currentConfigGroup=["General"];w.writeConfig("icon","aros")}})})'
 aros-tema
+aros-dicas
+touch "$HOME/.config/aros-dicas-4"
 touch "$mark"
 exec aros-welcome

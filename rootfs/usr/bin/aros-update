@@ -44,6 +44,8 @@ if [ "${1:-}" = --auto ]; then
     sleep 30
     # visual novo: aplica uma vez; depois o usuario muda como quiser
     [ -e "$HOME/.config/aros-tema-2" ] || aros-tema
+    # sem as dicas flutuantes da barra (a animacao delas esticava o texto): so uma vez
+    [ -e "$HOME/.config/aros-dicas-4" ] || { aros-dicas; touch "$HOME/.config/aros-dicas-4"; }
     # a fonte Inter (variavel) fazia o texto sair maior/menor que a caixa: volta ao padrao
     if [ ! -e "$HOME/.config/aros-fonte-3" ]; then
         for k in font menuFont toolBarFont; do
