@@ -10,12 +10,18 @@ V=$(cat /etc/claudeos-variant)
 U=$(awk -F: '$3>=1000 && $3<60000 {print $1; exit}' /etc/passwd)
 H=/home/$U
 apk add -U curl python3
-NEW=$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=60" | python3 -I -c '
+# espera a versao ficar pronta, olhando a cada 3 minutos
+while :; do
+    NEW=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" | python3 -I -c '
 import json, sys
 n = [int(r["tag_name"].split("-")[1]) for r in json.load(sys.stdin)
      if not r["prerelease"] and r["tag_name"].endswith("-" + sys.argv[1])]
-print(max(n) if n else 0)' "$V")
-[ "$NEW" -ge $MIN ] || { echo "A versao para migrar ($MIN) ainda nao passou nos testes. Tente mais tarde."; exit 1; }
+print(max(n) if n else 0)' "$V") || NEW=0
+    [ "${NEW:-0}" -ge $MIN ] && break
+    echo "$(date +%H:%M)  a versao $MIN ainda nao esta pronta. Olho de novo em 3 minutos (Ctrl+C para parar)."
+    sleep 180
+done
+echo "Versao $NEW pronta. Atualizando..."
 tmp=$(mktemp -d)
 curl -fL -o "$tmp/aros-update.tar.gz" "https://github.com/$REPO/releases/download/build-$NEW-$V/aros-update.tar.gz"
 tar -xzf "$tmp/aros-update.tar.gz" -C "$tmp"
