@@ -31,7 +31,7 @@ if [ -f $cfg ]; then
     WAIT=0; grep -q 'menuentry "Windows"' $cfg && WAIT=3
     sed -i "s/^set timeout=.*/set timeout=$WAIT/" $cfg
 fi
-for k in slidingpopups:true fadingpopups:true scale:true magiclamp:false squash:false; do
+for k in slidingpopups:false fadingpopups:true scale:true magiclamp:false squash:false; do
     su "$U" -c "kwriteconfig6 --file kwinrc --group Plugins --key ${k%:*}Enabled ${k#*:}" || true
 done
 command -v claude >/dev/null && cp -r /usr/share/aros/claude/files/. /

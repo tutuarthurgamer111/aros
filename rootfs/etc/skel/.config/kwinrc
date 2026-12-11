@@ -1,7 +1,7 @@
 [Plugins]
 blurEnabled=false
 contrastEnabled=false
-slidingpopupsEnabled=true
+slidingpopupsEnabled=false
 fadingpopupsEnabled=true
 scaleEnabled=true
 magiclampEnabled=false
