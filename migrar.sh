@@ -10,20 +10,21 @@ V=$(cat /etc/claudeos-variant)
 U=$(awk -F: '$3>=1000 && $3<60000 {print $1; exit}' /etc/passwd)
 H=/home/$U
 apk add -U curl python3
-# espera a versao ficar pronta, olhando a cada 3 minutos
+# o pacote de atualizacao e igual nas versoes vm e pc: vale a ultima aprovada de qualquer uma
 while :; do
-    NEW=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" | python3 -I -c '
+    TAG=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$REPO/releases?per_page=60" | python3 -I -c '
 import json, sys
-n = [int(r["tag_name"].split("-")[1]) for r in json.load(sys.stdin)
-     if not r["prerelease"] and r["tag_name"].endswith("-" + sys.argv[1])]
-print(max(n) if n else 0)' "$V") || NEW=0
-    [ "${NEW:-0}" -ge $MIN ] && break
-    echo "$(date +%H:%M)  a versao $MIN ainda nao esta pronta. Olho de novo em 3 minutos (Ctrl+C para parar)."
+t = [r["tag_name"] for r in json.load(sys.stdin) if not r["prerelease"]]
+t = [x for x in t if int(x.split("-")[1]) >= int(sys.argv[1])]
+print(max(t, key=lambda x: (int(x.split("-")[1]), x.endswith("-" + sys.argv[2]))) if t else "")' "$MIN" "$V") || TAG=
+    [ -n "$TAG" ] && break
+    echo "$(date +%H:%M)  nenhuma versao aprovada ainda. Olho de novo em 3 minutos (Ctrl+C para parar)."
     sleep 180
 done
-echo "Versao $NEW pronta. Atualizando..."
+NEW=$(echo "$TAG" | cut -d- -f2)
+echo "Usando o build $NEW. Atualizando..."
 tmp=$(mktemp -d)
-curl -fL -o "$tmp/aros-update.tar.gz" "https://github.com/$REPO/releases/download/build-$NEW-$V/aros-update.tar.gz"
+curl -fL -o "$tmp/aros-update.tar.gz" "https://github.com/$REPO/releases/download/$TAG/aros-update.tar.gz"
 tar -xzf "$tmp/aros-update.tar.gz" -C "$tmp"
 echo "$V" > /etc/aros-variant
 sh "$tmp/rootfs/usr/bin/aros-apply-update" "$tmp/aros-update.tar.gz"
