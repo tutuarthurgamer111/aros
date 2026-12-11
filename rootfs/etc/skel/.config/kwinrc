@@ -3,7 +3,7 @@ blurEnabled=false
 contrastEnabled=false
 slidingpopupsEnabled=true
 fadingpopupsEnabled=true
-scaleEnabled=true
+scaleEnabled=false
 magiclampEnabled=true
 squashEnabled=false
 
